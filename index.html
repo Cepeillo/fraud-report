@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>當數位生活成為詐騙破口｜視覺化報導</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --ink: #171717;
+      --ink-muted: #525252;
+      --ink-light: #737373;
+      --border: #E5E5E0;
+      --border-strong: #171717;
+      --accent: #B91C1C;
+      --accent-soft: #FEF2F2;
+      --secondary: #1E3A5F;
+      --secondary-soft: #F0F4F8;
+      --font-serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --max-text: 680px;
+      --max-wide: 980px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.9;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 1000;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    /* Minimal Top Nav */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(250, 250, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+    }
+
+    .nav-inner {
+      max-width: var(--max-wide);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .glossary-trigger-nav {
+      background: none;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      padding: 0.3rem 0.75rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .glossary-trigger-nav:hover {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: #141414;
+      color: #FAFAF7;
+      padding: 5.5rem 1.5rem 4.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .hero-inner {
+      max-width: var(--max-wide);
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #FCA5A5;
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 0.35rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 5.5vw, 3.85rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+      font-weight: 600;
+      color: #D4D4D4;
+      line-height: 1.5;
+      max-width: 720px;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero-byline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.9rem;
+      color: #A3A3A3;
+      padding-top: 1.25rem;
+      border-top: 1px solid #333333;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-byline strong {
+      color: #F5F5F5;
+      font-weight: 500;
+    }
+
+    /* Key Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid #333333;
+      border-bottom: 1px solid #333333;
+    }
+
+    .metric-item {
+      padding: 2rem 1.5rem 2rem 0;
+    }
+
+    .metric-item + .metric-item {
+      border-left: 1px solid #333333;
+      padding-left: 1.75rem;
+    }
+
+    .metric-value {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-value span {
+      color: #EF4444;
+      font-size: 0.65em;
+    }
+
+    .metric-label {
+      font-size: 0.92rem;
+      color: #D4D4D4;
+      line-height: 1.5;
+    }
+
+    .metric-note {
+      font-size: 0.78rem;
+      color: #8A8A8A;
+      margin-top: 0.35rem;
+    }
+
+    /* Article Body Layout */
+    .article-container {
+      max-width: var(--max-text);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .wide-container {
+      max-width: var(--max-wide);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .chapter {
+      padding: 4.5rem 0 2rem;
+    }
+
+    .chapter + .chapter {
+      border-top: 1px solid var(--border);
+    }
+
+    .chapter-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .chapter-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 2rem;
+      color: var(--ink);
+    }
+
+    .subhead {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 3rem 0 1.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    p {
+      margin-bottom: 1.5rem;
+      font-size: 1.0625rem;
+      color: #262626;
+      text-align: justify;
+    }
+
+    /* Inline Glossary Term */
+    .term {
+      border-bottom: 1.5px dashed var(--accent);
+      color: var(--ink);
+      font-weight: 500;
+      cursor: pointer;
+      padding-bottom: 1px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .term:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .term::after {
+      content: " 註";
+      font-size: 0.68em;
+      vertical-align: super;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Editorial Case Study Block */
+    .case-box {
+      margin: 2.25rem 0;
+      padding: 1.75rem 0;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .case-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .case-quote {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      line-height: 1.7;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+
+    .case-text {
+      font-size: 0.98rem;
+      color: var(--ink-muted);
+      margin-bottom: 0;
+    }
+
+    /* Pull Quote */
+    .pull-quote {
+      margin: 3rem 0;
+      padding: 2rem 0;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .pull-quote blockquote {
+      font-family: var(--font-serif);
+      font-size: clamp(1.3rem, 2.8vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+
+    .pull-quote cite {
+      font-style: normal;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    /* Visual Data Block */
+    .viz-block {
+      margin: 3rem 0;
+      padding: 2.25rem 0;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .viz-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .viz-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .viz-desc {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-bottom: 1.75rem;
+      text-align: left;
+    }
+
+    .viz-source {
+      font-size: 0.8rem;
+      color: var(--ink-light);
+      margin-top: 1.25rem;
+      margin-bottom: 0;
+    }
+
+    /* Chi-square Horizontal Bar Comparison */
+    .bar-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.45rem;
+      font-size: 0.95rem;
+    }
+
+    .bar-header strong {
+      font-weight: 700;
+    }
+
+    .bar-pct {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 28px;
+      background: #ECECE6;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 1s ease-out;
+    }
+
+    .bar-fill.expected {
+      background: var(--secondary);
+      width: 84.1%;
+    }
+
+    .bar-fill.actual {
+      background: var(--accent);
+      width: 50%;
+    }
+
+    .bar-sub {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Interactive Personality Quiz */
+    .quiz-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 2rem;
+      margin: 3rem 0;
+    }
+
+    .quiz-progress {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-question {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-btn {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      color: var(--ink);
+      cursor: pointer;
+      line-height: 1.55;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .quiz-btn:hover {
+      border-color: var(--ink);
+      background: #F3F3EE;
+    }
+
+    .quiz-result-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-trait-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--ink);
+      padding: 0.2rem 0.65rem;
+      margin: 0 0.4rem 1rem 0;
+    }
+
+    .quiz-restart {
+      margin-top: 1.25rem;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.35rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .quiz-restart:hover {
+      background: var(--accent);
+    }
+
+    /* Chart.js Container */
+    .chart-wrapper {
+      position: relative;
+      height: 380px;
+      width: 100%;
+    }
+
+    .chart-annotations {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .anno-item h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+    }
+
+    .anno-item p {
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      margin-bottom: 0;
+      text-align: left;
+    }
+
+    /* Meta Policy vs Countermeasure Tabs */
+    .meta-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 1.75rem;
+    }
+
+    .meta-tab-btn {
+      background: transparent;
+      border: none;
+      padding: 1rem;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .meta-tab-btn.active.policy {
+      color: var(--secondary);
+      border-bottom-color: var(--secondary);
+      background: var(--secondary-soft);
+    }
+
+    .meta-tab-btn.active.evade {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .meta-flow-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+    }
+
+    .flow-step-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-light);
+      margin-bottom: 0.4rem;
+    }
+
+    .flow-step h4 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .flow-step ul {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    .flow-step ul li {
+      padding-left: 0.9rem;
+      position: relative;
+      margin-bottom: 0.25rem;
+    }
+
+    .flow-step ul li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--ink-light);
+    }
+
+    .meta-summary {
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.25rem;
+      background: #F4F4EF;
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* 165 Interactive Dialer */
+    .dialer-box {
+      background: #141414;
+      color: #FAFAF7;
+      padding: 2.5rem 2rem;
+      margin: 3rem 0;
+    }
+
+    .dialer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid #333333;
+    }
+
+    .dialer-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: #FCA5A5;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .dialer-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .dial-btn {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .dial-btn:hover {
+      background: #991B1B;
+    }
+
+    .dial-btn:active {
+      transform: scale(0.98);
+    }
+
+    .dial-status {
+      font-size: 0.9rem;
+      color: #D4D4D4;
+      margin-top: 1.25rem;
+      min-height: 1.5rem;
+    }
+
+    .dial-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .dial-card {
+      border-top: 2px solid #404040;
+      padding-top: 1rem;
+      opacity: 0.25;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease, transform 0.45s ease, border-color 0.45s ease;
+    }
+
+    .dial-card.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      border-top-color: #EF4444;
+    }
+
+    .dial-card-step {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      color: #FCA5A5;
+      margin-bottom: 0.35rem;
+    }
+
+    .dial-card h4 {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      margin-bottom: 0.5rem;
+      color: #FFFFFF;
+    }
+
+    .dial-card p {
+      font-size: 0.88rem;
+      color: #D4D4D4;
+      line-height: 1.65;
+      margin-bottom: 0;
+      text-align: left;
+    }
+
+    /* Anti-Fraud Checklist */
+    .checklist {
+      margin: 2.5rem 0 1rem;
+      padding: 2rem 0;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .checklist-item:last-child {
+      border-bottom: none;
+    }
+
+    .checklist-item input {
+      margin-top: 0.35rem;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .checklist-item span {
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    footer {
+      background: #141414;
+      color: #D4D4D4;
+      padding: 4rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .footer-inner {
+      max-width: var(--max-text);
+      margin: 0 auto;
+    }
+
+    .footer-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: #FCA5A5;
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-title {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: #FFFFFF;
+      margin-bottom: 1.75rem;
+    }
+
+    .credits-list {
+      border-top: 1px solid #333333;
+      border-bottom: 1px solid #333333;
+      padding: 1.5rem 0;
+      margin-bottom: 1.5rem;
+      font-size: 0.92rem;
+      line-height: 2;
+    }
+
+    .credits-list strong {
+      color: #FFFFFF;
+      display: inline-block;
+      width: 5.5rem;
+      font-weight: 500;
+    }
+
+    .footer-note {
+      font-size: 0.82rem;
+      color: #8A8A8A;
+      margin-bottom: 0;
+    }
+
+    /* Glossary Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .glossary-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 92vw);
+      height: 100vh;
+      background: var(--bg);
+      border-left: 2px solid var(--ink);
+      z-index: 1200;
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glossary-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .drawer-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+    }
+
+    .drawer-close {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .glossary-entry {
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .glossary-entry.highlight {
+      background: var(--accent-soft);
+      padding: 1.1rem;
+      margin: 0 -0.5rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .glossary-entry h4 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+
+    .glossary-entry p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--ink-muted);
+      margin-bottom: 0;
+      text-align: left;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links a {
+        display: none;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .metric-item {
+        padding: 1.5rem 0;
+      }
+      .metric-item + .metric-item {
+        border-left: none;
+        border-top: 1px solid #333333;
+        padding-left: 0;
+      }
+      .chart-annotations,
+      .meta-flow-steps,
+      .dial-cards {
+        grid-template-columns: 1fr;
+      }
+      .chart-wrapper {
+        height: 300px;
+      }
+      .quiz-panel {
+        padding: 1.5rem 1.25rem;
+      }
+      .dialer-box {
+        padding: 1.75rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Reading Progress -->
+  <div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">當數位生活成為詐騙破口</a>
+      <div class="nav-links">
+        <a href="#part1">青年受騙現況</a>
+        <a href="#part2">財損與新手法</a>
+        <a href="#part3">社群監管漏洞</a>
+        <a href="#part4">網路零信任</a>
+        <button class="glossary-trigger-nav" id="openGlossaryNav">小百科（8）</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-kicker">視覺化報導</div>
+      <h1 class="hero-title">當數位生活成為詐騙破口</h1>
+      <p class="hero-subtitle">新法打詐財損下降，年輕受害件數卻上升？</p>
+      <div class="hero-byline">
+        <div>製作單位｜<strong>政治大學新聞與媒體實驗室</strong></div>
+        <div>採訪撰文｜<strong>孟沛蓁、沈韋彤、陳筱雯、鄭丞傑</strong></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <div class="metric-value">1/3<span> 佔比</span></div>
+          <div class="metric-label">18 至 29 歲成最大被害族群</div>
+          <div class="metric-note">114 年內政部警政署統計，每三名被害人即有一名青年</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">67<span>%</span></div>
+          <div class="metric-label">校安詐騙通報集中於大專院校</div>
+          <div class="metric-note">113 學年度共計 558 件、653 人次受騙</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">98.02<span>%</span></div>
+          <div class="metric-label">18 至 29 歲社群媒體使用率</div>
+          <div class="metric-note">114 年 TWNIC 調查居全台各年齡層之冠</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 01 青年受騙現況 -->
+    <section class="chapter" id="part1">
+      <div class="article-container">
+        <span class="chapter-num">01 · 青年被害與心理機制</span>
+        <h2 class="chapter-title">18歲到29歲成詐騙最大被害族群</h2>
+
+        <p>民國 113 年，大專院校學生平均每年每十萬名就有 58 人受騙。民國 114 年內政部警政署統計，18 至 29 歲的被害人佔比最多，每三名受害者中，就有一名是該年齡區間的年輕人。儘管政府持續推動打擊詐騙的政策和法律，但過去四年，各級學校通報屬於詐騙的校安事件仍逐年上升，包含學生在網路進行二手交易時上當受騙，以及假求職與海外打工詐騙的數量。</p>
+
+        <p>根據 113 學年度的各級學校校園安全及災害事件分析報告顯示，大專院校的受騙人數和件數最多，共計 558 件、653 人次，佔總共受詐通報案件的 67%。</p>
+
+        <h3 class="subhead">網購門票陷阱多，年輕社群成假拍賣首要目標</h3>
+
+        <div class="case-box">
+          <div class="case-label">受訪案例 · 大學生 Alice（化名）</div>
+          <div class="case-quote">「搶票時間一到，畫面轉個不停，最後只換來『售罄』兩個字⋯⋯」</div>
+          <p class="case-text">為了能在演唱會近距離欣賞偶像舞台，Alice 抱著一絲希望在社群媒體上搜尋轉讓資訊。當她看到一則「原價讓票」的貼文時，彷彿抓到了救命稻草。雙方相約面交，Alice 依指示先匯出了一半訂金，不料對方收到錢後便人間蒸發，消失在網路世界中，留下錯愕的 Alice 獨自前往派出所報案。</p>
+        </div>
+
+        <p>像 Alice 這樣急於搶票或購買熱門商品而受騙的案例，如今在年輕社群裡屢見不鮮。根據刑事局 114 年最新統計，全台詐騙版圖已悄悄洗牌，「假網路拍賣」案件數已正式超越過去居冠的「投資詐欺」。</p>
+
+        <p>這波以網購與交易為主的數位詐騙潮，首當其衝的就是 23 歲以下的年輕族群。相較於 24 歲以上成年人擁有一定積蓄、最常落入「投資詐欺」陷阱，年輕族群在網購詐騙中的單筆財損金額雖然較低，但受害人數極多，累積下來對整體社會造成的威脅與危害依然不容忽視。</p>
+
+        <p>年輕人究竟為何特別容易在網路社交與購物中落入陷阱？從犯罪學的<span class="term" data-term="lifestyle">生活暴露理論</span>與<span class="term" data-term="routine">日常活動理論</span>可以得到解答。該理論指出，個體的日常行為模式與生活型態，決定了其暴露在犯罪風險中的頻率。</p>
+
+        <p>財團法人台灣網路資訊中心（TWNIC）的調查顯示，114 年 18 至 29 歲族群的社群媒體使用率高達 98.02%，高居全台各年齡層之冠。這項數據佐證了年輕人極高的「網路暴露度」。銘傳大學犯罪防治學系副教授王伯頎強調，年輕族群身為「數位原住民」，相較於中老年人接觸到的電話或面對面等傳統實體詐騙，年輕人對網路資訊的信任度更高、黏著時間更長，因而大幅增加了置身危險網路環境的機率。</p>
+
+        <h3 class="subhead">受騙後的心理狀態影響年輕人是否採取報警行動</h3>
+
+        <p>王伯頎受訪時提到，詐騙集團尤其看準年輕人受騙後，因金額小而不選擇報警的心態，將狩獵目標轉向年輕人。為了理解受害者為何落入陷阱，記者借鏡心理學分析詐騙時常用的<span class="term" data-term="selfcontrol">自我控制理論</span>，並透過問卷資料進行對照剖析。</p>
+
+        <p>為了驗證「年輕人受騙後普遍不報警」的情況是否真實存在，記者透過 152 份問卷資料進行卡方獨立性檢定（Chi-square test of independence）分析。這項分析指出，大眾普遍認為自己被騙一定會報警，但現實中真正會去報警的只有半數。</p>
+
+        <!-- Data Viz 1: Chi-Square Comparison -->
+        <div class="viz-block">
+          <div class="viz-kicker">問卷實證 · 卡方獨立性檢定（N = 152）</div>
+          <div class="viz-title">「以為會報警」與「真的去報警」的行動斷層</div>
+          <p class="viz-desc">比較未曾受騙者的預期報警意願，與實際受騙者事後採取報警行動的比例，兩者落差達 34.1 個百分點。</p>
+
+          <div class="bar-group">
+            <div class="bar-header">
+              <strong>未曾受騙者：預期自己受騙會報警</strong>
+              <span class="bar-pct" style="color: var(--secondary);">84.1%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill expected"></div>
+            </div>
+            <div class="bar-sub">120 位未曾受騙受訪者中，有 101 人預期會選擇報警</div>
+          </div>
+
+          <div class="bar-group" style="margin-bottom: 0;">
+            <div class="bar-header">
+              <strong>實際受騙者：事後真正前往報警</strong>
+              <span class="bar-pct" style="color: var(--accent);">50.0%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill actual"></div>
+            </div>
+            <div class="bar-sub">32 位實際受騙受訪者中，僅 16 人真正報警，其餘選擇隱忍</div>
+          </div>
+
+          <p class="viz-source">資料來源：本報導團隊青年防詐問卷調查（有效樣本 152 份）</p>
+        </div>
+
+        <p>在未曾受騙的 120 人中，有高達 84.1%（101 人）預期自己受騙後會選擇報警，然而在實際受騙的 32 人中，真正前往報警的卻只有 50%（16 人），這個結果證實「預期行為」與「實際行動」存在斷層，年輕人「受騙後不報警」的現象確實普遍存在。</p>
+
+        <p>何種心理機制阻礙了年輕人採取報警行動，可以透過心理學的<span class="term" data-term="selfcontrol">自我控制理論</span>來解釋。低自我控制特質的個體，通常傾向於追求即時滿足，並「逃避當下的痛苦與麻煩」。年輕人當初可能因一時衝動或冒險心理而落入詐騙陷阱。受騙之後，面對繁瑣的報警程序以及可能被警方或家人質問的窘境，他們為了逃避當下的短期痛苦與尷尬，寧可選擇隱瞞、吞下損失，以獲得即時的心理解脫。可以推測，實際受騙後產生的心理狀態，比起金額大小，更加影響年輕人是否報警。</p>
+
+        <p>此外，<span class="term" data-term="lookingglass">鏡中自我理論</span>與<span class="term" data-term="impression">印象整飾理論</span>也指出，受騙後的恥辱感，以及害怕被貼上「愚蠢」、「好騙」、「社會經驗不足」等負面標籤的焦慮，更讓年輕人選擇噤聲。呼應了學者所指出的青年心理，比起損失的金額大小，受騙後產生的複雜心理狀態與標籤恐懼，才是決定年輕人是否報警的關鍵主因。</p>
+
+        <h3 class="subhead">年輕人是否容易被詐騙，人格特質其實有跡可循</h3>
+
+        <p>過去曾有相關實證研究結果顯示，「過度自信」、「執迷不悟」、「容易相信表面」等人格特質，較容易上當受騙。研究詐欺犯罪的學者 Linda Melody Alvese 也曾在相關詐騙研究中提到，喜好孤獨與不擅長社交的人格特質容易落入詐騙陷阱。</p>
+
+        <p>在問卷調查中，記者針對人際信任度、自我認知（過度自信）、認知僵化（沉沒成本）、風險感知（樂觀偏差）、人際支持網絡、以及訊息查證行為，對 32 位有受騙經驗的填答者進行人格特質分析。我們將受害者分為「主要在社群媒體受騙」與「在其他管道受騙」，比較兩組的特質，進行曼-惠特尼 U 檢定（Mann-Whitney U Test）。</p>
+
+        <p>檢定結果顯示，在「他者認知」與「訊息辨識與查證」兩個向度皆達統計顯著水準。這顯示出，容易在社群媒體上受騙的年輕人，具備兩種特質：第一是認知僵化與沉沒成本謬誤，一旦相信某個粉專或賣家，就很難改變想法，即便有疑慮也不願放棄。第二是訊息查證習慣的缺乏，特別容易受到時間壓力（如：社群上的「限時搶購」、「最後名額」）影響而放棄查證。</p>
+
+        <!-- Interactive Mini-Game: 6 Personality Traits -->
+        <div class="quiz-panel" id="quizPanel">
+          <div class="viz-kicker">互動測驗 · 六類人格特質情境檢測</div>
+          <div class="viz-title" style="margin-bottom: 1rem;">你容易落入哪一種社群詐騙盲區？</div>
+          <div id="quizContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 財損與新手法 -->
+    <section class="chapter" id="part2">
+      <div class="article-container">
+        <span class="chapter-num">02 · 政策成效與手法演變</span>
+        <h2 class="chapter-title">打詐新法降低詐騙總額，受騙青年卻不減反增</h2>
+        <h3 class="subhead" style="margin-top: 0; border-top: none; padding-top: 0;">財損減少，詐騙現況似乎已緩解？</h3>
+      </div>
+
+      <!-- Wide Container for Chart.js -->
+      <div class="wide-container">
+        <div class="viz-block">
+          <div class="viz-kicker">165 打詐儀錶板 · 跨年度財損追蹤</div>
+          <div class="viz-title">民國 113 年 8 月至 115 年 5 月全國詐騙財產損失金額（單位：億元）</div>
+          <p class="viz-desc">將滑鼠移至（或點擊）折線節點可查看各月份財損估計值。新法上路後月均財損明顯低於百億，但每年春季仍見回升波動。</p>
+          <div class="chart-wrapper">
+            <canvas id="lossChart"></canvas>
+          </div>
+          <div class="chart-annotations">
+            <div class="anno-item">
+              <h4>114 年 1 月：新法正式生效</h4>
+              <p>「打詐新四法」上路後，每月財損自百億元以上出現大幅下降。</p>
+            </div>
+            <div class="anno-item">
+              <h4>每年 3–6 月：傳統詐騙旺季</h4>
+              <p>逢年終投資收網、報稅季與畢業求職潮，加上機制磨合期，財損微幅回升。</p>
+            </div>
+            <div class="anno-item">
+              <h4>114 下半年至 115 年：穩定下滑</h4>
+              <p>各部會與民間企業完成系統對接後，攔阻機制上軌道，總金額逐步壓低。</p>
+            </div>
+          </div>
+          <p class="viz-source">資料來源：內政部警政署 165 打詐儀錶板（民國 113 年 8 月至 115 年 5 月全國詐騙財產損失金額，單位：億元）</p>
+        </div>
+      </div>
+
+      <div class="article-container">
+        <p>由於詐騙的手法不斷翻新，民國 113 年 7 月立法院通過<span class="term" data-term="fourlaws">打詐新四法</span>（以下簡稱新法）。根據內政部警政署「165 打詐儀錶板」數據顯示，新法上路前每月財損超過百億元，但自 114 年 1 月新法生效後，財損金額出現大幅下降。</p>
+
+        <p>然而，這波降幅並未持續太久。每年 3 月至 6 月被視為傳統的詐騙旺季，因為此時不僅是年終發放後的投資收網、報稅季節，還碰上畢業求職潮，讓詐騙集團乘勢調整手法，捲土重來。與此同時，由於新法剛上路，檢警、金融機構與數位平台仍在磨合防詐通報機制，無法在第一時間攔阻這些新型態詐騙，該期間的財損金額因而出現微幅回升。不過，隨著各部會與民間企業完成系統對接，攔阻機制也全面步上軌道，成功讓去年下半年財損金額穩定下滑。</p>
+
+        <p>雖然新法實施後，整體詐騙財損似乎已有效降低，但王伯頎卻指出另一個問題：未滿十八歲的年輕人成為詐騙集團的幫兇，情況日益嚴重。林書立也提到，年輕族群主要受詐的範圍從網路購物與遊戲軟體交易，詐騙手法開始演變出針對大學生的「貸款詐騙」，利用手機螢幕小、合約冗長等特點，誘騙學生草率完成電子簽名，並將高額利息包裝成「設定費、違約金」等名目規避重利罪，甚至還會扣留學生身分證與帳戶，偷偷申請大額貸款，讓毫無防備的學生背負巨額債務。</p>
+      </div>
+    </section>
+
+    <!-- 03 社群監管漏洞 -->
+    <section class="chapter" id="part3">
+      <div class="article-container">
+        <span class="chapter-num">03 · 社群演算法與監管漏洞</span>
+        <h2 class="chapter-title">社群媒體詐騙難防，新型手法政府應對仍受限</h2>
+        <h3 class="subhead" style="margin-top: 0; border-top: none; padding-top: 0;">社群平台詐騙興盛，現行法規難以防範新手法</h3>
+
+        <div class="case-box">
+          <div class="case-label">受訪案例 · IG 內容創作者「解壓」</div>
+          <div class="case-quote">「當下腦袋是一片空白⋯⋯如果對方轉出帳戶的話，基本上就是拿不回來了，因為錢很可能已經被洗掉了。」</div>
+          <p class="case-text">主打真實並活躍於 IG 的內容創作者「解壓」，因經常從事中國與臺灣之間的代購業務，平日有頻繁且龐大的換匯需求。一次偶然機會，詐騙者透過假帳號主動接觸並開出低於銀行的匯率，解壓轉帳後苦等兩小時不見人民幣入帳，驚覺損失新臺幣六萬元。凌晨兩三點發覺受騙後，他連夜剪輯影片警示觀眾，隔天下午前往報案時，員警表示依法僅能先凍結帳戶，讓他深感無助。</p>
+        </div>
+
+        <p>近期 Threads 詐騙頻傳，解壓也是在該平台落入陷阱。事後回想，他觀察到詐騙者會塑造特定人設以取信他人，並且 Threads 的演算法會主動推播陌生貼文，在留言與回覆之間幾乎沒有門檻，這種高互動的平台特性更容易讓人放低防備。林書立解釋，如 Threads、X 等<span class="term" data-term="fastsocial">快社群</span>的特性，更容易主動推送詐騙訊息給使用者，並且使用聳動的語句吸引大家的注意力，讓人防不勝防。</p>
+
+        <p>林書立表示，新法的規範對象已涵蓋電商與社群平台，目前 Meta 及 LINE 皆須配合政府下架詐騙廣告，違者政府依法有權開罰。不過他也指出，社群媒體聲稱基於保護用戶隱私考量，鮮少提供個人資料，詐團即是看準這點，會避免在平台上直接詐騙，而是先利用平台互動，再將受害者引導至私人的通訊軟體進行詐騙。</p>
+
+        <p>對此，林書立認為除了現行打詐新四法，應參考國際制定<span class="term" data-term="onlinesafety">線上安全法</span>，從源頭要求平台承擔管理責任，強化資訊揭露與風險控管機制，才能真正堵住隱私保護底下的漏洞。</p>
+      </div>
+
+      <!-- Wide Container for Meta Flow Interactive Tabs -->
+      <div class="wide-container">
+        <div class="viz-block">
+          <div class="viz-kicker">平台防堵路徑拆解 · 互動對照</div>
+          <div class="viz-title">Meta 防治詐騙：上有政策，下有對策</div>
+          <p class="viz-desc">當詐騙訊息透過廣告、貼文或訊息發出後，依「是否被識破」走向截然不同的兩條路徑。點擊下方頁籤切換比較：</p>
+
+          <div class="meta-tabs">
+            <button class="meta-tab-btn active policy" id="tabPolicy" onclick="switchMetaTab('policy')">上有政策：平台防堵機制（公開空間）</button>
+            <button class="meta-tab-btn evade" id="tabEvade" onclick="switchMetaTab('evade')">下有對策：詐騙規避與轉移（私人空間）</button>
+          </div>
+
+          <div id="metaTabContent"></div>
+
+          <div class="meta-summary">
+            <strong>核心結論：</strong>Meta 與政府合作能在「公開平台」內有效下架詐騙廣告（上有政策）；但一旦詐騙轉移到「私人空間」，受個人資料保護限制，平台難以介入（下有對策）。防治詐騙需要平台、政府與用戶三方合作，才能真正降低風險。
+          </div>
+        </div>
+      </div>
+
+      <!-- 165 Dialer Interactive Module -->
+      <div class="article-container">
+        <div class="dialer-box">
+          <div class="dialer-header">
+            <div>
+              <div class="dialer-kicker">互動指引 · 發現疑似受騙的第一時間</div>
+              <div class="dialer-title">撥打 165 反詐騙諮詢專線能做什麼？</div>
+            </div>
+            <button class="dial-btn" id="dial165Btn">模擬撥打 165</button>
+          </div>
+          <div class="dial-status" id="dialStatus">點擊右側按鈕，了解 165 專線在打詐中扮演的三個關鍵協助。</div>
+
+          <div class="dial-cards">
+            <div class="dial-card" id="dialCard1">
+              <div class="dial-card-step">協助 01 · 搶救黃金時間</div>
+              <h4>啟動圈存與凍結款項</h4>
+              <p>察覺自己「可能」受騙時即可撥打，工作人員協助通報並啟動圈存、凍結程序，避免前往警局途中錯失攔阻時機。</p>
+            </div>
+            <div class="dial-card" id="dialCard2">
+              <div class="dial-card-step">協助 02 · 建構防詐情資</div>
+              <h4>掌握最新詐騙趨勢</h4>
+              <p>民眾來電的自述能協助警方即時掌握新型手法，整理出最新詐騙模式並對外發布警示。</p>
+            </div>
+            <div class="dial-card" id="dialCard3">
+              <div class="dial-card-step">協助 03 · 釐清後續行動</div>
+              <h4>說明報案與法律流程</h4>
+              <p>向受害者詳細說明後續報案、製作筆錄與相關法律處理程序，降低慌亂無助感。</p>
+            </div>
+          </div>
+        </div>
+
+        <p>165 反詐騙諮詢專線在打詐中扮演重要角色，並非只是協助民眾報案。林書立指出，165 專線主要能從上述三個面向協助民眾，從即時圈存止血、情資彙整到後續法律程序引導，是青年面對疑似受騙時最關鍵的第一道防線。</p>
+      </div>
+    </section>
+
+    <!-- 04 網路零信任 -->
+    <section class="chapter" id="part4">
+      <div class="article-container">
+        <span class="chapter-num">04 · 信任重構與防詐疫苗</span>
+        <h2 class="chapter-title">詐騙加劇社會對立，須秉持網路零信任應對</h2>
+
+        <p>如今網路與行動裝置普及的時代，詐團與受害者不僅透過建立一對一關係進行頻繁交流，還利用多人群組形成同溫層，獲取受害者的信任。林書立分享犯罪心理學家的觀察，認為台灣人容易被騙是受到教育長期的影響：「我們從小是受儒家的教育，就是溫馴、要相信人。」因此他提倡「網路零信任」。面對網路交友需秉持謹慎的態度，以免受到傷害，甚至因社會眼光與自尊心受創，而選擇獨自承受。「很多受害者只敢把這些受創的過程埋在自己的心裡，不敢講出來，這也是另外一個隱憂。」</p>
+
+        <div class="pull-quote">
+          <blockquote>「（讓受害者）有一個出口分享自己也是曾經被詐騙的人，經歷這些事後都有所成長，對於任何金錢上的流出也會更警惕⋯⋯如果有一個朋友可以討論，往往那個朋友就會把你拉回來。」</blockquote>
+          <cite>—— 受訪者 彥儒</cite>
+        </div>
+
+        <p>彥儒提及自己公開受詐騙經驗，便是為了鼓勵同樣受騙的人說出自身經歷，除了減輕心理壓力外，也能警醒大眾。他分享在受騙後，雖不會影響使用交友軟體的意願，但在實際見面之前，他一律會先把對方當成假人，將風險降到最低。他認為，在從事網路行為時若有所疑慮，先跟親友聊一聊會有所幫助。</p>
+
+        <p>道高一尺魔高一丈，詐騙手法日新月異，政府措施與保護即使有所跟進，但也時常力有未逮。因此詐騙防治除了依賴公權力外，更多應該回歸到個人，「必須要有一些自保的能力，就是所謂的防詐意識。」王伯頎認為要提升防詐意識，不只需要繼續在教育向下扎根，培養學童對詐騙的敏感度，大眾也應該要多主動接觸新聞、學習新知，並且保持不懂就問的態度，為自己注入「防詐疫苗」。</p>
+
+        <!-- Anti-fraud Checklist -->
+        <div class="checklist">
+          <div class="viz-kicker">防詐疫苗 · 日常自保檢核表</div>
+          <div class="viz-title" style="margin-bottom: 1rem;">匯款或簽約前，先停下 30 秒確認這四件事</div>
+          <label class="checklist-item">
+            <input type="checkbox">
+            <span><strong>拒絕時間壓力：</strong>看到「限時搶購」、「最後名額」、「原價讓票先匯訂金」時，刻意暫停查證。</span>
+          </label>
+          <label class="checklist-item">
+            <input type="checkbox">
+            <span><strong>警戒跨平台導流：</strong>陌生賣家或網友要求從公開平台轉移至私人通訊軟體交易時提高警覺。</span>
+          </label>
+          <label class="checklist-item">
+            <input type="checkbox">
+            <span><strong>細看手機電子合約：</strong>不輕易在手機小螢幕簽署冗長貸款條款，不交付身分證件與金融帳戶。</span>
+          </label>
+          <label class="checklist-item">
+            <input type="checkbox">
+            <span><strong>找親友討論或撥打 165：</strong>有任何一絲疑慮，先問身邊親友，或直接撥打 165 諮詢查證。</span>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-kicker">視覺化報導 · 製作團隊</div>
+      <div class="footer-title">當數位生活成為詐騙破口</div>
+      <div class="credits-list">
+        <div><strong>製作單位</strong>政治大學新聞與媒體實驗室</div>
+        <div><strong>採訪撰文</strong>孟沛蓁、沈韋彤、陳筱雯、鄭丞傑</div>
+        <div><strong>資料來源</strong>內政部警政署 165 打詐儀錶板、刑事局、教育部校安中心、TWNIC、本報導團隊問卷調查</div>
+      </div>
+      <p class="footer-note">若您或身邊親友疑似遭遇詐騙，請立即撥打 165 反詐騙諮詢專線。</p>
+    </div>
+  </footer>
+
+  <!-- Glossary Side Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="glossary-drawer" id="glossaryDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>報導小百科</h3>
+      <button class="drawer-close" id="closeDrawerBtn">關閉 ✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    // 1. Reading Progress Bar
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      document.getElementById('progressBar').style.width = scrolled + '%';
+    });
+
+    // 2. Glossary Data & Drawer
+    const GLOSSARY = {
+      lifestyle: {
+        title: '生活暴露理論',
+        text: '犯罪被害的發生具有非隨機性，其核心取決於個人的日常行為模式。當個體在職場、校園或娛樂場所中，展現出特定的生活形態時，將會提高其置身危險環境的頻率，並增加與潛在犯罪者交會的機率。'
+      },
+      routine: {
+        title: '日常活動理論',
+        text: '犯罪行為的實踐未必取決於深層的加害動機，而是環境情境互動的結果。當「具備誘因的標的物」、「具犯罪意圖者」以及「有效防護機制的缺失」這三項核心制約變項，在特定的時間與空間產生交會時，犯罪便隨之觸發。'
+      },
+      selfcontrol: {
+        title: '自我控制理論',
+        text: '違法與偏差行為的根源，應歸咎於個體自我控制機制的匱乏。此類低自我控制特質的關鍵核心，在於個體高度沉溺於即時性的感官滿足與短期利益，因而喪失了對該行為衍生之長期負面代價與遲滯性後果的審慎評估能力。'
+      },
+      impression: {
+        title: '印象整飾理論',
+        text: '人際互動本質上具備劇場展演的特性。個體在社會情境中皆扮演著特定角色，並透過口頭論述、服飾裝飾及肢體語彙等媒介，有意識地篩選與操控所傳遞的訊息，藉此干預並重塑外界對其個人形象的認知。'
+      },
+      lookingglass: {
+        title: '鏡中自我理論',
+        text: '個體的自我概念與主觀認知，乃是透過社會互動的動態歷程而建構。在人際交往中，他者的反饋扮演著鏡像媒介的角色，映射出個體的社會形象，進而形塑其自我認同的內涵。'
+      },
+      fourlaws: {
+        title: '打詐新四法',
+        text: '指民國 113 年 7 月立法院通過之《詐欺犯罪危害防制條例》、《通訊保障及監察法》、《刑事訴訟法特殊強制處分專章》（科技偵查法制化）以及《洗錢防制法》。'
+      },
+      fastsocial: {
+        title: '快社群',
+        text: '如 Threads、X 等，為一種以「高產出速率、資訊碎片化、即時交互反饋，以及內容快速更迭汰換」為核心屬性的新型態網絡社交媒介現象。'
+      },
+      onlinesafety: {
+        title: '線上安全法',
+        text: '強化對大型網路科技公司的監管，強制平台履行主動審查與限時下架違法內容的「法定義務」，違規最高可處該公司全球總營業額 6% 至 10% 罰金，情節嚴重者追究高階主管刑事責任，並強制演算法透明化。多國如英國、澳洲已陸續發布相關法案。'
+      }
+    };
+
+    const drawer = document.getElementById('glossaryDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const drawerBody = document.getElementById('drawerBody');
+
+    function openGlossary(focusKey = null) {
+      drawerBody.innerHTML = Object.entries(GLOSSARY).map(([key, item]) => `
+        <div class="glossary-entry ${key === focusKey ? 'highlight' : ''}" id="gloss-${key}">
+          <h4>${item.title}</h4>
+          <p>${item.text}</p>
+        </div>
+      `).join('');
+
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+
+      if (focusKey) {
+        const el = document.getElementById('gloss-' + focusKey);
+        if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+      }
+    }
+
+    function closeGlossary() {
+      drawer.classList.remove('open');
+      backdrop.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.term').forEach(el => {
+      el.addEventListener('click', () => openGlossary(el.dataset.term));
+    });
+    document.getElementById('openGlossaryNav').addEventListener('click', () => openGlossary());
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeGlossary);
+    backdrop.addEventListener('click', closeGlossary);
+
+    // 3. Personality Mini-Game
+    const QUIZ_QUESTIONS = [
+      {
+        q: '情境一：偶像演唱會門票瞬間售罄，你在 Threads 看到「原價讓票，10 分鐘內先匯一半訂金就保留」，你會怎麼做？',
+        options: [
+          { text: '機不可失，先匯一半訂金卡位再說，晚了就沒了。', type: 'verify' },
+          { text: '點進對方主頁看看貼文紀錄，若看起來像真實粉絲就匯款。', type: 'rigidity' },
+          { text: '堅持只透過官方轉讓平台或現場一手交錢一手驗票，絕不先匯訂金。', type: 'safe' }
+        ]
+      },
+      {
+        q: '情境二：追蹤許久的代購粉專推出超低匯率或限量商品，但付款前你發現收款帳號是陌生個人帳戶，且對方催促結帳。',
+        options: [
+          { text: '都追蹤這麼久了應該沒問題，不想浪費前面溝通的時間，還是轉帳吧。', type: 'rigidity' },
+          { text: '覺得自己平常很謹慎，這種小額交易不會輪到我被騙。', type: 'overconfident' },
+          { text: '立刻停止交易，上網搜尋帳號與粉專評價，並詢問身邊親友意見。', type: 'safe' }
+        ]
+      },
+      {
+        q: '情境三：假設你不慎在網購被騙了新台幣 2,000 元，當下你最真實的反應會是？',
+        options: [
+          { text: '覺得很丟臉、怕被說好騙，金額不大就算了，自己吞下當買教訓。', type: 'shame' },
+          { text: '跑警局做筆錄太麻煩了，先不想面對這件事。', type: 'shame' },
+          { text: '保留所有對話與匯款紀錄，立刻撥打 165 並前往派出所報案。', type: 'safe' }
+        ]
+      }
+    ];
+
+    const QUIZ_RESULTS = {
+      verify: {
+        title: '時間壓力盲區：訊息查證習慣待加強',
+        tags: ['訊息查證行為', '限時搶購陷阱'],
+        desc: '你在「限時」、「最後名額」等緊迫情境下，容易為了搶快而跳過查證步驟。本報導的曼-惠特尼 U 檢定顯示，「訊息辨識與查證」正是社群媒體受騙族群顯著偏弱的關鍵特質。'
+      },
+      rigidity: {
+        title: '沉沒成本盲區：容易受認知僵化影響',
+        tags: ['認知僵化', '他者認知'],
+        desc: '一旦對某個帳號或賣家建立初步信任，即使出現異常訊號也不易推翻原本的判斷。問卷檢定發現，這類「他者認知」與沉沒成本謬誤，特別容易讓年輕人在社群互動中步步落入陷阱。'
+      },
+      overconfident: {
+        title: '樂觀偏差盲區：留意過度自信風險',
+        tags: ['自我認知', '風險感知'],
+        desc: '過去研究指出，「過度自信」與「樂觀偏差」往往讓人低估新型手法的偽裝能力。面對演算法推播的陌生訊息，保持「網路零信任」才能有效降低風險。'
+      },
+      shame: {
+        title: '沉默受害盲區：標籤恐懼阻礙求助',
+        tags: ['鏡中自我理論', '自我控制理論'],
+        desc: '你傾向避免繁瑣程序或害怕被貼上負面標籤。然而詐騙集團正是看準年輕人受騙後「不願報警」的心理持續行騙。遇到疑慮時與親友討論或撥打 165，才是最有效的止血方式。'
+      },
+      safe: {
+        title: '高警覺防詐體質：已具備基礎防詐疫苗',
+        tags: ['網路零信任', '主動查證'],
+        desc: '你能抵擋時間壓力並堅持查證與求助流程！不過詐騙手法仍持續翻新（如針對大學生的手機電子合約貸款詐騙），持續關注防詐資訊並提醒身邊親友，能讓防護網更完整。'
+      }
+    };
+
+    let currentStep = 0;
+    let tally = { verify: 0, rigidity: 0, overconfident: 0, shame: 0, safe: 0 };
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContent');
+      if (currentStep < QUIZ_QUESTIONS.length) {
+        const item = QUIZ_QUESTIONS[currentStep];
+        container.innerHTML = `
+          <div class="quiz-progress">問題 ${currentStep + 1} / ${QUIZ_QUESTIONS.length}</div>
+          <div class="quiz-question">${item.q}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, idx) => `
+              <button class="quiz-btn" onclick="answerQuiz('${opt.type}')">${opt.text}</button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const riskKeys = ['verify', 'rigidity', 'overconfident', 'shame'];
+        let topKey = 'safe';
+        let maxVal = 0;
+        riskKeys.forEach(k => {
+          if (tally[k] > maxVal) {
+            maxVal = tally[k];
+            topKey = k;
+          }
+        });
+        const res = QUIZ_RESULTS[topKey];
+        container.innerHTML = `
+          <div class="quiz-progress">測驗結果分析</div>
+          <div class="quiz-result-title">${res.title}</div>
+          <div>${res.tags.map(t => `<span class="quiz-trait-tag">${t}</span>`).join('')}</div>
+          <p style="margin-bottom: 0;">${res.desc}</p>
+          <button class="quiz-restart" onclick="restartQuiz()">重新測驗</button>
+        `;
+      }
+    }
+
+    window.answerQuiz = function(type) {
+      tally[type]++;
+      currentStep++;
+      renderQuiz();
+    };
+
+    window.restartQuiz = function() {
+      currentStep = 0;
+      tally = { verify: 0, rigidity: 0, overconfident: 0, shame: 0, safe: 0 };
+      renderQuiz();
+    };
+
+    renderQuiz();
+
+    // 4. Chart.js: National Fraud Loss Trend (113/08 - 115/05)
+    const LOSS_DATA = {
+      labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+      y113: [null, null, null, null, null, null, null, 138, 119, 120, 127, 124],
+      y114: [95, 60, 71, 76, 87, 89, 85, 73, 67, 60, 60, 66],
+      y115: [70, 46, 49, 49, 54, null, null, null, null, null, null, null]
+    };
+
+    const ctx = document.getElementById('lossChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: LOSS_DATA.labels,
+        datasets: [
+          {
+            label: '113 年',
+            data: LOSS_DATA.y113,
+            borderColor: '#1E3A5F',
+            backgroundColor: '#1E3A5F',
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35
+          },
+          {
+            label: '114 年（新法生效）',
+            data: LOSS_DATA.y114,
+            borderColor: '#B91C1C',
+            backgroundColor: '#B91C1C',
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35
+          },
+          {
+            label: '115 年',
+            data: LOSS_DATA.y115,
+            borderColor: '#6D28D9',
+            backgroundColor: '#6D28D9',
+            borderWidth: 2.5,
+            borderDash: [5, 4],
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'start',
+            labels: {
+              font: { family: '"Noto Sans TC", sans-serif', size: 13 },
+              usePointStyle: true,
+              padding: 18
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => context.parsed.y !== null ? `${context.dataset.label}：約 ${context.parsed.y} 億元` : ''
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 0,
+            max: 150,
+            title: { display: true, text: '財損金額（億元）', font: { size: 12 } },
+            grid: { color: '#E5E5E0' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // 5. Meta Policy vs Evade Tabs
+    const META_CONTENT = {
+      policy: [
+        {
+          step: 'STEP 01 · 平台合作範圍（有限）',
+          title: '針對公開廣告進行審查與下架',
+          items: ['違規廣告審查機制', '使用者檢舉通報', 'AI 偵測模型辨識', '下架或停權違規廣告帳號']
+        },
+        {
+          step: 'STEP 02 · 涵蓋場域',
+          title: '僅限於 Meta 平台內的公開內容',
+          items: ['動態消息與廣告內容', '公開貼文與留言區', 'Messenger 公開訊息']
+        },
+        {
+          step: 'STEP 03 · 阻斷成效',
+          title: '在公開平台有效減少擴散',
+          items: ['詐騙廣告被下架或帳號受限', '限制觸及與帳號權限', '提供檢舉管道與安全提醒']
+        }
+      ],
+      evade: [
+        {
+          step: 'STEP 01 · 詐騙規避與轉移',
+          title: '將受害者引導至私人空間',
+          items: ['私人群組（如 FB 社團／群組）', 'Messenger 私人聊天', 'WhatsApp 與其他加密通訊軟體']
+        },
+        {
+          step: 'STEP 02 · 無法介入的原因',
+          title: '個人資料與隱私保護受法律保障',
+          items: ['端對端加密通訊，平台無法讀取內容', '私人對話與群組受隱私權保護', '未經同意無法主動監控或審查']
+        },
+        {
+          step: 'STEP 03 · 風險擴散與自保',
+          title: '難以追蹤蒐證，須靠用戶自保',
+          items: ['群組成員互相轉傳、建立信任後行騙', '提高個資保護意識、不隨意加入不明群組', '善用檢舉與封鎖功能']
+        }
+      ]
+    };
+
+    window.switchMetaTab = function(mode) {
+      document.getElementById('tabPolicy').classList.toggle('active', mode === 'policy');
+      document.getElementById('tabEvade').classList.toggle('active', mode === 'evade');
+      const container = document.getElementById('metaTabContent');
+      container.innerHTML = `
+        <div class="meta-flow-steps">
+          ${META_CONTENT[mode].map(s => `
+            <div class="flow-step">
+              <div class="flow-step-num">${s.step}</div>
+              <h4>${s.title}</h4>
+              <ul>${s.items.map(i => `<li>${i}</li>`).join('')}</ul>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    };
+    switchMetaTab('policy');
+
+    // 6. 165 Dialer Simulation
+    const dialBtn = document.getElementById('dial165Btn');
+    const dialStatus = document.getElementById('dialStatus');
+    let dialed = false;
+
+    dialBtn.addEventListener('click', () => {
+      if (dialed) return;
+      dialed = true;
+      dialBtn.textContent = '已撥通 165 專線';
+      dialStatus.textContent = '正在連線至內政部警政署 165 反詐騙諮詢專線⋯⋯';
+
+      setTimeout(() => {
+        dialStatus.textContent = '連線成功｜以下為 165 專線提供的三大核心協助：';
+        document.getElementById('dialCard1').classList.add('revealed');
+      }, 450);
+
+      setTimeout(() => {
+        document.getElementById('dialCard2').classList.add('revealed');
+      }, 900);
+
+      setTimeout(() => {
+        document.getElementById('dialCard3').classList.add('revealed');
+      }, 1350);
+    });
+  </script>
+</body>
+</html>
